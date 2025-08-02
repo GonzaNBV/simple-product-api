@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo de Productos</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap');
+    </style>
+</head>
+<body>
+    <header>
+        <h1>CATÁLOGO DE PRODUCTOS</h1>
+    </header>
+    <main id="product-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>PRODUCTOS</th>
+                    <th>CATEGORÍA</th>
+                    <th>CLASE</th>
+                    <th>PRECIO</th>
+                </tr>
+            </thead>
+            <tbody id="product-list"></tbody>
+        </table>
+    </main>
+    <script>
+        window.onload = async () => {
+            const list = document.getElementById('product-list');
+            list.innerHTML = '<tr><td colspan="5">Cargando productos...</td></tr>';
+
+            try {
+                const response = await fetch('/products');
+                const products = await response.json();
+                list.innerHTML = '';
+
+                products.forEach(product => {
+                    const row = document.createElement('tr');
+                    row.onclick = () => {
+                        window.location.href = `/product.html?id=${product.id}`;
+                    };
+                    
+                    row.innerHTML = `
+                        <td>${product.id}</td>
+                        <td><strong>${product.name}</strong></td>
+                        <td>${product.category.toUpperCase()}</td>
+                        <td>${product.tipo}</td>
+                        <td>$${product.price.toLocaleString()}</td>
+                    `;
+                    list.appendChild(row);
+                });
+
+            } catch (error) {
+                list.innerHTML = '<tr><td colspan="5">Error al cargar los productos.</td></tr>';
+                console.error('Error:', error);
+            }
+        };
+    </script>
+</body>
+</html>
